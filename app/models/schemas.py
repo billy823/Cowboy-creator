@@ -46,6 +46,7 @@ class VideoRequest(BaseModel):
     script: str
     video_format: VideoFormat = VideoFormat.landscape
     avatar_id: Optional[str] = None  # falls back to settings
+    voice_id: Optional[str] = None   # falls back to settings
 
 
 class VideoStatus(str, Enum):

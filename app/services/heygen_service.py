@@ -19,8 +19,10 @@ async def create_video(
     script: str,
     video_format: VideoFormat = VideoFormat.landscape,
     avatar_id: str | None = None,
+    voice_id: str | None = None,
 ) -> VideoJob:
     avatar = avatar_id or settings.heygen_avatar_id
+    voice = voice_id or settings.heygen_voice_id
     headers = {
         "X-Api-Key": settings.heygen_api_key,
         "Content-Type": "application/json",
@@ -46,8 +48,8 @@ async def create_video(
         "test": False,
     }
 
-    if settings.heygen_voice_id:
-        payload["video_inputs"][0]["voice"]["voice_id"] = settings.heygen_voice_id
+    if voice:
+        payload["video_inputs"][0]["voice"]["voice_id"] = voice
 
     async with httpx.AsyncClient(timeout=30) as client:
         resp = await client.post(

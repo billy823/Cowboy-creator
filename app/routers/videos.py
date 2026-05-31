@@ -15,6 +15,7 @@ async def create_video(req: VideoRequest, background_tasks: BackgroundTasks):
             script=req.script,
             video_format=req.video_format,
             avatar_id=req.avatar_id,
+            voice_id=req.voice_id,
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"HeyGen video creation failed: {e}")

@@ -6,7 +6,7 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""
     heygen_api_key: str = ""
     heygen_avatar_id: str = ""
-    heygen_voice_id: Optional[str] = None
+    heygen_voice_id: Optional[str] = "3e0a6eca25db4427a789e24abdfbcf05"
 
     youtube_client_id: str = ""
     youtube_client_secret: str = ""
