@@ -5,7 +5,7 @@ from typing import Optional
 class Settings(BaseSettings):
     anthropic_api_key: str = ""
     heygen_api_key: str = ""
-    heygen_avatar_id: str = ""
+    heygen_avatar_id: str = "4b971c2cd83349fdb3550732c58533a3"
     heygen_voice_id: Optional[str] = None
 
     youtube_client_id: str = ""
