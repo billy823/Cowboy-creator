@@ -1,4 +1,5 @@
 import httpx
+import asyncio
 import tempfile
 import os
 from app.config import settings
@@ -6,17 +7,58 @@ from app.config import settings
 TIKTOK_API_BASE = "https://open.tiktokapis.com/v2"
 
 
+def _build_caption(caption: str, description: str, hashtags: list[str]) -> str:
+    """Build the TikTok post caption (maps to their 'title' field, max 2200 chars)."""
+    tags = " ".join(f"#{h}" for h in hashtags[:20])
+    # Prefer the dedicated short caption; fall back to description
+    text = caption or description
+    full = f"{text}\n\n{tags}".strip()
+    return full[:2200]
+
+
+async def _poll_publish_status(publish_id: str, access_token: str, max_wait: int = 60) -> str | None:
+    """Poll TikTok publish status to get the share URL once processing is done."""
+    headers = {
+        "Authorization": f"Bearer {access_token}",
+        "Content-Type": "application/json; charset=UTF-8",
+    }
+    interval = 5
+    elapsed = 0
+    async with httpx.AsyncClient(timeout=15) as client:
+        while elapsed < max_wait:
+            await asyncio.sleep(interval)
+            elapsed += interval
+            try:
+                resp = await client.post(
+                    f"{TIKTOK_API_BASE}/post/publish/status/fetch/",
+                    headers=headers,
+                    json={"publish_id": publish_id},
+                )
+                if resp.status_code != 200:
+                    continue
+                data = resp.json().get("data", {})
+                status = data.get("status", "")
+                if status == "PUBLISH_COMPLETE":
+                    # share_url is returned when available
+                    return data.get("share_url") or data.get("publicaly_available_post_id")
+                if status in ("FAILED", "CANCELLED"):
+                    return None
+            except Exception:
+                continue
+    return None
+
+
 async def upload_video(
     video_url: str,
     title: str,
+    caption: str,
     description: str,
     hashtags: list[str],
 ) -> dict:
     access_token = settings.tiktok_access_token
-    caption = f"{description}\n" + " ".join(f"#{h}" for h in hashtags[:20])
-    caption = caption[:2200]
+    post_caption = _build_caption(caption, description, hashtags)
 
-    # Download video
+    # Download the video
     async with httpx.AsyncClient(timeout=120) as client:
         dl = await client.get(video_url)
         dl.raise_for_status()
@@ -34,13 +76,12 @@ async def upload_video(
 
     try:
         async with httpx.AsyncClient(timeout=30) as client:
-            # Step 1: Init upload
             init_resp = await client.post(
                 f"{TIKTOK_API_BASE}/post/publish/video/init/",
                 headers=headers,
                 json={
                     "post_info": {
-                        "title": caption,
+                        "title": post_caption,
                         "privacy_level": "PUBLIC_TO_EVERYONE",
                         "disable_duet": False,
                         "disable_comment": False,
@@ -60,7 +101,6 @@ async def upload_video(
             publish_id = init_data["publish_id"]
             upload_url = init_data["upload_url"]
 
-        # Step 2: Upload file
         with open(tmp_path, "rb") as f:
             video_bytes = f.read()
 
@@ -75,9 +115,13 @@ async def upload_video(
             )
             upload_resp.raise_for_status()
 
+        # Try to get the actual post URL (TikTok processes asynchronously)
+        share_url = await _poll_publish_status(publish_id, access_token)
+        post_url = share_url or f"https://www.tiktok.com/creator-center/upload?publish_id={publish_id}"
+
         return {
             "post_id": publish_id,
-            "post_url": f"https://www.tiktok.com/",
+            "post_url": post_url,
         }
     finally:
         os.unlink(tmp_path)

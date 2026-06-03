@@ -6,8 +6,6 @@ from enum import Enum
 class Platform(str, Enum):
     youtube = "youtube"
     tiktok = "tiktok"
-    facebook = "facebook"
-    instagram = "instagram"
 
 
 class VideoFormat(str, Enum):
@@ -28,9 +26,10 @@ class ScriptRequest(BaseModel):
 class PlatformScript(BaseModel):
     platform: Platform
     title: str
-    script: str
+    script: str          # spoken avatar script
     hashtags: List[str]
-    description: str
+    description: str     # long-form description (YouTube video description)
+    caption: str         # short ready-to-post caption (TikTok caption / YouTube Shorts caption)
     duration_hint: str
 
 
@@ -71,6 +70,7 @@ class PublishRequest(BaseModel):
     video_url: str
     title: str
     description: str
+    caption: Optional[str] = None        # short post caption (TikTok / YouTube Shorts)
     hashtags: List[str] = Field(default_factory=list)
     scheduled_time: Optional[str] = None  # ISO-8601, None = publish immediately
 

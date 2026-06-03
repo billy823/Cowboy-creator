@@ -6,10 +6,14 @@ from app.models.schemas import Platform, PlatformScript, ScriptRequest
 _client = anthropic.Anthropic(api_key=settings.anthropic_api_key)
 
 PLATFORM_GUIDELINES = {
-    Platform.youtube: "YouTube: 60-300 seconds, SEO-optimized title, detailed description with timestamps, relevant tags. Hook in first 5 seconds.",
-    Platform.tiktok: "TikTok: 15-60 seconds, punchy opening, trending hooks, 3-5 niche hashtags. Ultra-conversational, fast-paced.",
-    Platform.facebook: "Facebook: 60-180 seconds, storytelling approach, community-focused. Encourage shares and comments.",
-    Platform.instagram: "Instagram Reels: 15-90 seconds, visually descriptive action cues, lifestyle-aspirational tone, 5-10 hashtags mix of niche + broad.",
+    Platform.youtube: (
+        "YouTube: 60-300 seconds, SEO-optimized title, detailed description with timestamps and keywords. "
+        "Hook in first 5 seconds. Conversational but authoritative tone."
+    ),
+    Platform.tiktok: (
+        "TikTok: 15-60 seconds, punchy opening line, trending hooks, ultra-conversational and fast-paced. "
+        "Caption must grab attention in the first line since most users see it collapsed."
+    ),
 }
 
 
@@ -35,14 +39,17 @@ Platform guidelines:
 
 Return a JSON array (no markdown fences) where each element has:
 - "platform": one of {[p.value for p in req.platforms]}
-- "title": attention-grabbing title for that platform
+- "title": attention-grabbing title optimized for that platform
 - "script": full spoken script the avatar will read (include natural pauses with [...])
 - "hashtags": array of platform-appropriate hashtags (strings, no #)
-- "description": post description/caption for that platform
+- "description": long-form post description — for YouTube this is the full video description with keywords; for TikTok this is a 2-3 sentence expansion of the caption
+- "caption": short punchy ready-to-post caption (1-3 lines max) — for TikTok this is what appears as the post text; for YouTube this is a Shorts-style hook caption. Start with a strong first line that works when collapsed.
 - "duration_hint": estimated read-time (e.g. "~45 seconds")
 
-Important: the script should feel natural when spoken aloud by an AI avatar presenter.
-Make each platform version distinct, not just copy-pasted."""
+Important:
+- The script should feel natural when spoken aloud by an AI avatar presenter
+- Make each platform version distinct in tone and structure
+- The caption must be copy-paste ready — include relevant emoji where natural"""
 
 
 async def generate_scripts(req: ScriptRequest) -> list[PlatformScript]:
@@ -56,7 +63,6 @@ async def generate_scripts(req: ScriptRequest) -> list[PlatformScript]:
     )
 
     raw = message.content[0].text.strip()
-    # Strip markdown code fences if the model included them anyway
     if raw.startswith("```"):
         raw = raw.split("```")[1]
         if raw.startswith("json"):

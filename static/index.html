@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Cowboy Creator — Multi-Platform Video Dashboard</title>
+<title>Cowboy Creator — TikTok & YouTube Dashboard</title>
 <style>
   :root {
     --bg: #0f1117;
@@ -11,6 +11,8 @@
     --surface2: #22263a;
     --accent: #f59e0b;
     --accent2: #3b82f6;
+    --tiktok: #ff0050;
+    --youtube: #ff0000;
     --success: #10b981;
     --danger: #ef4444;
     --text: #e2e8f0;
@@ -30,11 +32,10 @@
     gap: 12px;
   }
   header .logo { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
-  header .subtitle { color: var(--muted); font-size: .9rem; }
+  header .subtitle { color: var(--muted); font-size: .9rem; margin-top: 2px; }
 
   .tabs {
     display: flex;
-    gap: 0;
     border-bottom: 1px solid var(--border);
     background: var(--surface);
     padding: 0 32px;
@@ -48,7 +49,7 @@
   .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
   .tab-btn:hover { color: var(--text); }
 
-  .container { max-width: 960px; margin: 32px auto; padding: 0 24px; }
+  .container { max-width: 980px; margin: 32px auto; padding: 0 24px; }
 
   .card {
     background: var(--surface);
@@ -76,22 +77,24 @@
 
   .platform-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 10px;
     margin-top: 8px;
   }
   .platform-check {
-    display: flex; align-items: center; gap: 8px;
+    display: flex; align-items: center; gap: 10px;
     background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 10px 12px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
     cursor: pointer;
     transition: border .2s;
   }
   .platform-check:has(input:checked) { border-color: var(--accent); }
-  .platform-check input { accent-color: var(--accent); cursor: pointer; }
-  .platform-check span { font-size: .9rem; }
+  .platform-check input { accent-color: var(--accent); cursor: pointer; width: 16px; height: 16px; }
+  .platform-check .plat-name { font-weight: 600; font-size: .95rem; }
+  .platform-check .plat-hint { font-size: .78rem; color: var(--muted); margin-top: 2px; }
+  .plat-icon { font-size: 1.4rem; }
 
   .btn {
     background: var(--accent);
@@ -109,40 +112,69 @@
   .btn:disabled { opacity: .4; cursor: not-allowed; }
   .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
   .btn-sm { padding: 6px 14px; font-size: .82rem; margin-top: 0; }
-  .btn-success { background: var(--success); }
-  .btn-danger { background: var(--danger); }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+
+  /* Two-column layout for TikTok + YouTube scripts side by side */
+  .dual-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 720px) { .dual-col { grid-template-columns: 1fr; } }
 
   .script-card {
     background: var(--surface2);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 18px;
-    margin-bottom: 14px;
   }
-  .script-card .platform-label {
-    display: inline-block;
-    background: var(--accent);
-    color: #000;
-    border-radius: 4px;
-    padding: 2px 10px;
+  .platform-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    border-radius: 20px;
+    padding: 3px 12px;
     font-size: .78rem;
     font-weight: 700;
     text-transform: uppercase;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
   }
-  .script-card h3 { font-size: 1rem; margin-bottom: 8px; }
-  .script-card pre {
+  .pill-tiktok { background: #ff005022; color: var(--tiktok); border: 1px solid var(--tiktok); }
+  .pill-youtube { background: #ff000022; color: var(--youtube); border: 1px solid var(--youtube); }
+
+  .caption-box {
     background: var(--bg);
+    border: 1px solid var(--accent);
     border-radius: 6px;
     padding: 12px;
+    font-size: .88rem;
+    line-height: 1.6;
     white-space: pre-wrap;
-    font-size: .85rem;
-    color: var(--muted);
-    max-height: 200px;
-    overflow-y: auto;
-    margin: 8px 0;
+    color: var(--text);
+    margin: 6px 0 8px;
+    cursor: text;
   }
-  .hashtags { font-size: .82rem; color: var(--accent2); margin-top: 4px; }
+  .copy-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 4px;
+    padding: 3px 10px;
+    font-size: .78rem;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .hashtags { font-size: .82rem; color: var(--accent2); margin-top: 4px; word-break: break-word; }
+
+  .section-label {
+    font-size: .75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--muted);
+    margin: 14px 0 6px;
+  }
 
   .job-row {
     display: flex;
@@ -166,13 +198,12 @@
 
   .spinner {
     display: inline-block;
-    width: 18px; height: 18px;
-    border: 3px solid var(--border);
+    width: 16px; height: 16px;
+    border: 2px solid var(--border);
     border-top-color: var(--accent);
     border-radius: 50%;
     animation: spin 1s linear infinite;
     vertical-align: middle;
-    margin-left: 8px;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -199,14 +230,13 @@
     border: 1px solid var(--border);
     font-size: .82rem;
     color: var(--muted);
-    position: relative;
   }
   .step:first-child { border-radius: 6px 0 0 6px; }
   .step:last-child { border-radius: 0 6px 6px 0; }
   .step.active { background: var(--accent); color: #000; font-weight: 700; border-color: var(--accent); }
   .step.done { background: var(--success); color: #fff; border-color: var(--success); }
 
-  .video-preview {
+  .video-row {
     display: flex;
     align-items: center;
     gap: 14px;
@@ -215,9 +245,16 @@
     padding: 14px;
     margin-bottom: 10px;
   }
-  .video-preview img { width: 100px; height: 56px; object-fit: cover; border-radius: 4px; background: #000; }
-  .video-preview .info { flex: 1; }
-  .video-preview .info small { color: var(--muted); font-size: .8rem; }
+  .video-row .info { flex: 1; }
+  .video-row .info small { color: var(--muted); font-size: .8rem; }
+
+  .pub-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
 </style>
 </head>
 <body>
@@ -225,37 +262,51 @@
 <header>
   <div>
     <div class="logo">🤠 Cowboy Creator</div>
-    <div class="subtitle">AI Avatar · Multi-Platform Marketing Videos</div>
+    <div class="subtitle">AI Avatar Videos · TikTok &amp; YouTube</div>
   </div>
 </header>
 
 <div class="tabs">
-  <button class="tab-btn active" onclick="showTab('create')">Create Video</button>
-  <button class="tab-btn" onclick="showTab('jobs')">My Jobs</button>
-  <button class="tab-btn" onclick="showTab('publish')">Publish</button>
+  <button class="tab-btn active" onclick="showTab('create', this)">Create Video</button>
+  <button class="tab-btn" onclick="showTab('jobs', this)">My Jobs</button>
+  <button class="tab-btn" onclick="showTab('publish', this)">Publish</button>
 </div>
 
-<!-- CREATE TAB -->
+<!-- ═══════════════════════════════ CREATE TAB ═══════════════════════════════ -->
 <div id="tab-create" class="container">
   <div class="step-indicator">
-    <div class="step active" id="step1">1 · Write Script</div>
-    <div class="step" id="step2">2 · Generate Video</div>
-    <div class="step" id="step3">3 · Publish</div>
+    <div class="step active" id="step1">1 · Brief</div>
+    <div class="step" id="step2">2 · Scripts &amp; Captions</div>
+    <div class="step" id="step3">3 · Generate Video</div>
+    <div class="step" id="step4">4 · Publish</div>
   </div>
 
-  <div class="card" id="section-script">
-    <h2>Generate Platform Scripts</h2>
+  <!-- STEP 1: Brief -->
+  <div class="card" id="section-brief">
+    <h2>What are we promoting?</h2>
     <div id="script-alert"></div>
 
-    <label>Topic / Product to Promote</label>
+    <label>Topic / Product</label>
     <input type="text" id="topic" placeholder="e.g. Western leather boots — summer sale, 30% off" />
 
     <label>Platforms</label>
     <div class="platform-grid">
-      <label class="platform-check"><input type="checkbox" value="youtube" checked /><span>📺 YouTube</span></label>
-      <label class="platform-check"><input type="checkbox" value="tiktok" checked /><span>🎵 TikTok</span></label>
-      <label class="platform-check"><input type="checkbox" value="facebook" checked /><span>👥 Facebook</span></label>
-      <label class="platform-check"><input type="checkbox" value="instagram" checked /><span>📸 Instagram</span></label>
+      <label class="platform-check">
+        <input type="checkbox" value="tiktok" checked />
+        <span class="plat-icon">🎵</span>
+        <div>
+          <div class="plat-name">TikTok</div>
+          <div class="plat-hint">15–60s · Portrait · Punchy captions</div>
+        </div>
+      </label>
+      <label class="platform-check">
+        <input type="checkbox" value="youtube" checked />
+        <span class="plat-icon">📺</span>
+        <div>
+          <div class="plat-name">YouTube</div>
+          <div class="plat-hint">60–300s · Landscape · SEO-optimized</div>
+        </div>
+      </label>
     </div>
 
     <label>Tone</label>
@@ -264,74 +315,89 @@
     <label>Target Duration (seconds)</label>
     <input type="number" id="duration" value="60" min="15" max="300" style="width:140px" />
 
-    <label>Call to Action (optional)</label>
-    <input type="text" id="cta" placeholder="e.g. Visit our website and use code COWBOY20" />
+    <label>Call to Action <span style="color:var(--muted);font-weight:400">(optional)</span></label>
+    <input type="text" id="cta" placeholder="e.g. Visit our site and use code COWBOY20" />
 
-    <label>Extra Context (optional)</label>
-    <textarea id="extra" placeholder="Any product details, audience info, special offers..."></textarea>
+    <label>Extra Context <span style="color:var(--muted);font-weight:400">(optional)</span></label>
+    <textarea id="extra" placeholder="Product details, audience info, special offers, brand voice notes…"></textarea>
 
-    <button class="btn" onclick="generateScripts()">Generate Scripts with AI</button>
+    <button class="btn" id="gen-btn" onclick="generateScripts()">Generate Scripts &amp; Captions with AI ✨</button>
   </div>
 
-  <div id="scripts-output" class="hidden">
+  <!-- STEP 2: Scripts & Captions -->
+  <div id="section-scripts" class="hidden">
     <div class="card">
-      <h2>Generated Scripts</h2>
-      <p style="color:var(--muted);font-size:.88rem;margin-bottom:16px">Review and edit each script before generating the video.</p>
-      <div id="scripts-list"></div>
+      <h2>Scripts &amp; Post Captions</h2>
+      <p style="color:var(--muted);font-size:.88rem;margin-bottom:16px">
+        Edit the avatar script and caption before generating your videos. The caption is what gets posted to each platform.
+      </p>
+      <div id="scripts-list" class="dual-col"></div>
       <button class="btn" onclick="proceedToVideo()">Generate Avatar Videos →</button>
     </div>
   </div>
 
+  <!-- STEP 3: Video generation -->
   <div id="section-video" class="hidden">
     <div class="card">
       <h2>Avatar Video Generation</h2>
       <div id="video-alert"></div>
       <div id="video-jobs-list"></div>
+      <button class="btn btn-secondary" style="margin-top:8px" onclick="showTab('jobs', null)">View All Jobs →</button>
     </div>
   </div>
 </div>
 
-<!-- JOBS TAB -->
+<!-- ═══════════════════════════════ JOBS TAB ══════════════════════════════════ -->
 <div id="tab-jobs" class="container hidden">
   <div class="card">
     <h2>All Jobs</h2>
-    <button class="btn btn-secondary btn-sm" onclick="loadJobs()" style="margin-bottom:16px">Refresh</button>
-    <div id="jobs-list"><em style="color:var(--muted)">Loading...</em></div>
+    <button class="btn btn-secondary btn-sm" onclick="loadJobs()" style="margin-bottom:16px">↻ Refresh</button>
+    <div id="jobs-list"><em style="color:var(--muted)">Loading…</em></div>
   </div>
 </div>
 
-<!-- PUBLISH TAB -->
+<!-- ═══════════════════════════════ PUBLISH TAB ══════════════════════════════ -->
 <div id="tab-publish" class="container hidden">
   <div class="card">
     <h2>Publish a Video</h2>
     <div id="publish-alert"></div>
 
     <label>Job ID</label>
-    <input type="text" id="pub-job-id" placeholder="Paste job_id from a completed video" />
-    <button class="btn btn-secondary btn-sm" onclick="loadJobForPublish()" style="margin-top:10px">Load Job</button>
+    <div style="display:flex;gap:8px;margin-top:6px">
+      <input type="text" id="pub-job-id" placeholder="Paste job_id from a completed job" style="flex:1" />
+      <button class="btn btn-secondary btn-sm" onclick="loadJobForPublish()" style="margin-top:0;white-space:nowrap">Load Job</button>
+    </div>
 
-    <div id="pub-job-info" class="hidden" style="margin-top:16px">
+    <div id="pub-job-info" class="hidden" style="margin-top:20px">
       <div id="pub-video-list"></div>
     </div>
   </div>
 </div>
 
 <script>
-const API = '';  // same origin
+const API = '';
 let currentJobId = null;
 let currentScripts = [];
-let currentVideoJobs = [];
 
-// ── Tab management ─────────────────────────────────────────────────────────
-function showTab(name) {
+// ── Tabs ───────────────────────────────────────────────────────────────────
+function showTab(name, btn) {
   document.querySelectorAll('.container').forEach(el => el.classList.add('hidden'));
   document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
   document.getElementById('tab-' + name).classList.remove('hidden');
-  event.target.classList.add('active');
+  if (btn) btn.classList.add('active');
   if (name === 'jobs') loadJobs();
 }
 
-// ── Script generation ──────────────────────────────────────────────────────
+// ── Steps ──────────────────────────────────────────────────────────────────
+function setStep(n) {
+  for (let i = 1; i <= 4; i++) {
+    const el = document.getElementById('step' + i);
+    if (!el) continue;
+    el.className = i < n ? 'step done' : i === n ? 'step active' : 'step';
+  }
+}
+
+// ── Script + caption generation ────────────────────────────────────────────
 async function generateScripts() {
   const topic = document.getElementById('topic').value.trim();
   if (!topic) { alert('Please enter a topic.'); return; }
@@ -339,8 +405,8 @@ async function generateScripts() {
   const platforms = [...document.querySelectorAll('.platform-check input:checked')].map(i => i.value);
   if (!platforms.length) { alert('Select at least one platform.'); return; }
 
-  showAlert('script-alert', 'info', 'Generating scripts with Claude AI… ⏳');
-  const btn = event.target;
+  showAlert('script-alert', 'info', '<span class="spinner"></span> Generating scripts &amp; captions with Claude…');
+  const btn = document.getElementById('gen-btn');
   btn.disabled = true;
 
   try {
@@ -362,11 +428,11 @@ async function generateScripts() {
     currentJobId = data.job_id;
     currentScripts = data.scripts;
     renderScripts(data.scripts);
-    document.getElementById('scripts-output').classList.remove('hidden');
+    document.getElementById('section-scripts').classList.remove('hidden');
     setStep(2);
-    showAlert('script-alert', 'success', `✅ Scripts generated for ${data.scripts.length} platform(s). Job ID: ${data.job_id}`);
+    showAlert('script-alert', 'success', `✅ Scripts &amp; captions ready for ${data.scripts.length} platform(s). Job ID: <code>${data.job_id}</code>`);
   } catch(e) {
-    showAlert('script-alert', 'error', '❌ ' + e.message);
+    showAlert('script-alert', 'error', '❌ ' + escHtml(e.message));
   } finally {
     btn.disabled = false;
   }
@@ -374,50 +440,65 @@ async function generateScripts() {
 
 function renderScripts(scripts) {
   const list = document.getElementById('scripts-list');
-  list.innerHTML = scripts.map((s, i) => `
-    <div class="script-card">
-      <div class="platform-label">${s.platform}</div>
-      <h3 id="title-${i}">${escHtml(s.title)}</h3>
-      <label style="margin-top:8px">Title</label>
-      <input type="text" id="inp-title-${i}" value="${escAttr(s.title)}" oninput="currentScripts[${i}].title=this.value" />
-      <label>Script</label>
-      <textarea id="inp-script-${i}" oninput="currentScripts[${i}].script=this.value">${escHtml(s.script)}</textarea>
-      <label>Description</label>
-      <textarea id="inp-desc-${i}" style="min-height:60px" oninput="currentScripts[${i}].description=this.value">${escHtml(s.description)}</textarea>
-      <div class="hashtags">${s.hashtags.map(h=>'#'+h).join(' ')}</div>
-      <small style="color:var(--muted)">${s.duration_hint}</small>
-    </div>
-  `).join('');
+  list.innerHTML = scripts.map((s, i) => {
+    const pillClass = s.platform === 'tiktok' ? 'pill-tiktok' : 'pill-youtube';
+    const icon = s.platform === 'tiktok' ? '🎵' : '📺';
+    const tags = s.hashtags.map(h => '#' + h).join(' ');
+    return `
+      <div class="script-card">
+        <div class="platform-pill ${pillClass}">${icon} ${s.platform.toUpperCase()}</div>
+
+        <div class="section-label">Caption <span style="font-weight:400;text-transform:none;letter-spacing:0">(copy &amp; paste when posting)</span></div>
+        <textarea
+          id="inp-caption-${i}"
+          style="min-height:90px;border-color:var(--accent)"
+          oninput="currentScripts[${i}].caption=this.value"
+        >${escHtml(s.caption)}</textarea>
+        <button class="copy-btn" onclick="copyText('inp-caption-${i}')">Copy caption</button>
+
+        <div class="hashtags" style="margin-top:10px">${escHtml(tags)}</div>
+
+        <div class="section-label" style="margin-top:16px">Title</div>
+        <input type="text" id="inp-title-${i}" value="${escAttr(s.title)}" oninput="currentScripts[${i}].title=this.value" />
+
+        <div class="section-label">Avatar Script</div>
+        <textarea id="inp-script-${i}" style="min-height:120px" oninput="currentScripts[${i}].script=this.value">${escHtml(s.script)}</textarea>
+
+        <div class="section-label">Video Description</div>
+        <textarea id="inp-desc-${i}" style="min-height:60px" oninput="currentScripts[${i}].description=this.value">${escHtml(s.description)}</textarea>
+
+        <div style="margin-top:8px;font-size:.8rem;color:var(--muted)">${escHtml(s.duration_hint)}</div>
+      </div>
+    `;
+  }).join('');
 }
 
 // ── Video generation ───────────────────────────────────────────────────────
-const FORMAT_MAP = {youtube:'landscape', tiktok:'portrait', facebook:'landscape', instagram:'portrait'};
+const FORMAT_MAP = { youtube: 'landscape', tiktok: 'portrait' };
 
 async function proceedToVideo() {
   document.getElementById('section-video').classList.remove('hidden');
   const list = document.getElementById('video-jobs-list');
   list.innerHTML = '';
-  currentVideoJobs = [];
 
   for (const script of currentScripts) {
+    const icon = script.platform === 'tiktok' ? '🎵' : '📺';
     const row = document.createElement('div');
-    row.className = 'video-preview';
+    row.className = 'video-row';
     row.id = `vrow-${script.platform}`;
     row.innerHTML = `
-      <img id="vthumb-${script.platform}" src="" onerror="this.src=''" alt="" />
       <div class="info">
-        <strong>${script.platform.toUpperCase()}</strong>
-        <small id="vstatus-${script.platform}"> · Submitting to HeyGen…</small>
-        <div id="vurl-${script.platform}"></div>
+        <strong>${icon} ${script.platform.toUpperCase()}</strong>
+        <div><small id="vstatus-${script.platform}">Submitting to HeyGen…</small></div>
+        <div id="vurl-${script.platform}" style="margin-top:4px"></div>
       </div>
       <span class="badge badge-processing" id="vbadge-${script.platform}">Processing</span>
     `;
     list.appendChild(row);
-
-    // submit async
     submitVideoJob(script);
   }
-  showAlert('video-alert', 'info', 'Videos submitted to HeyGen. They render in the background — check Jobs tab for updates.');
+
+  showAlert('video-alert', 'info', 'Videos submitted to HeyGen — they render in the background. Check <strong>My Jobs</strong> for status updates.');
   setStep(3);
 }
 
@@ -435,17 +516,16 @@ async function submitVideoJob(script) {
     });
     const data = await resp.json();
     if (!resp.ok) throw new Error(data.detail || JSON.stringify(data));
-
-    document.getElementById(`vstatus-${script.platform}`).textContent = ` · HeyGen ID: ${data.heygen_video_id}`;
-    currentVideoJobs.push(data);
+    document.getElementById(`vstatus-${script.platform}`).textContent = `HeyGen ID: ${data.heygen_video_id}`;
   } catch(e) {
-    document.getElementById(`vstatus-${script.platform}`).textContent = ' · ❌ ' + e.message;
-    document.getElementById(`vbadge-${script.platform}`).className = 'badge badge-failed';
-    document.getElementById(`vbadge-${script.platform}`).textContent = 'Failed';
+    document.getElementById(`vstatus-${script.platform}`).textContent = '❌ ' + e.message;
+    const badge = document.getElementById(`vbadge-${script.platform}`);
+    badge.className = 'badge badge-failed';
+    badge.textContent = 'Failed';
   }
 }
 
-// ── Jobs list ──────────────────────────────────────────────────────────────
+// ── Jobs ───────────────────────────────────────────────────────────────────
 async function loadJobs() {
   const list = document.getElementById('jobs-list');
   list.innerHTML = '<em style="color:var(--muted)">Loading…</em>';
@@ -460,29 +540,26 @@ async function loadJobs() {
         <div class="job-row">
           <div>
             <strong>${escHtml(j.topic)}</strong><br/>
-            <small style="color:var(--muted)">${j.job_id} · ${j.created_at?.slice(0,19).replace('T',' ')}</small>
+            <small style="color:var(--muted)">${j.job_id} · ${(j.created_at || '').slice(0,19).replace('T',' ')}</small>
           </div>
-          <div style="text-align:right;min-width:160px">
-            <div>${vjs.map(v => `<span class="badge badge-${v.status}" title="${v.platform}">${v.platform} ${v.status}</span>`).join(' ')}</div>
+          <div style="text-align:right;min-width:180px">
+            <div>${vjs.map(v => `<span class="badge badge-${v.status}">${v.platform} ${v.status}</span>`).join(' ')}</div>
             <div style="margin-top:4px">${prs.map(p => `<span class="badge badge-${p.success?'completed':'failed'}">${p.platform} ${p.success?'published':'failed'}</span>`).join(' ')}</div>
           </div>
-          <button class="btn btn-secondary btn-sm" onclick="copyJobId('${j.job_id}')">Copy ID</button>
+          <button class="btn btn-secondary btn-sm" onclick="copyText2('${j.job_id}')">Copy ID</button>
         </div>
       `;
     }).join('');
   } catch(e) {
-    list.innerHTML = `<div class="alert alert-error">Error loading jobs: ${e.message}</div>`;
+    list.innerHTML = `<div class="alert alert-error">Error: ${escHtml(e.message)}</div>`;
   }
-}
-
-function copyJobId(id) {
-  navigator.clipboard.writeText(id);
 }
 
 // ── Publish ────────────────────────────────────────────────────────────────
 async function loadJobForPublish() {
   const jobId = document.getElementById('pub-job-id').value.trim();
   if (!jobId) return;
+  showAlert('publish-alert', 'info', 'Loading job…');
   try {
     const resp = await fetch(API + '/jobs/' + jobId);
     const job = await resp.json();
@@ -490,63 +567,73 @@ async function loadJobForPublish() {
 
     const vjs = job.video_jobs || [];
     const scripts = job.scripts || [];
-
     const list = document.getElementById('pub-video-list');
+
     if (!vjs.length) {
       list.innerHTML = '<em style="color:var(--muted)">No videos found for this job yet.</em>';
     } else {
       list.innerHTML = vjs.map((v, i) => {
         const sc = scripts.find(s => s.platform === v.platform) || {};
+        const icon = v.platform === 'tiktok' ? '🎵' : '📺';
+        const pillClass = v.platform === 'tiktok' ? 'pill-tiktok' : 'pill-youtube';
+        const safeCaption = escAttr(JSON.stringify(sc.caption || sc.description || ''));
+        const safeTitle = escAttr(JSON.stringify(sc.title || ''));
+        const safeDesc = escAttr(JSON.stringify(sc.description || ''));
+        const safeHashtags = escAttr(JSON.stringify(sc.hashtags || []));
+
         return `
-          <div class="script-card" style="margin-bottom:12px">
-            <div class="platform-label">${v.platform}</div>
+          <div class="pub-card">
+            <div class="platform-pill ${pillClass}">${icon} ${v.platform.toUpperCase()}</div>
             <div>Status: <span class="badge badge-${v.status}">${v.status}</span></div>
-            ${v.video_url ? `<div style="margin:8px 0"><a href="${v.video_url}" target="_blank" style="color:var(--accent2)">▶ Preview Video</a></div>` : ''}
+            ${v.video_url ? `<div style="margin:8px 0"><a href="${escHtml(v.video_url)}" target="_blank" style="color:var(--accent2)">▶ Preview Video</a></div>` : ''}
+            ${sc.caption ? `
+              <div class="section-label">Caption to post</div>
+              <div id="pub-caption-${i}" class="caption-box">${escHtml(sc.caption)}\n\n${(sc.hashtags||[]).map(h=>'#'+h).join(' ')}</div>
+              <button class="copy-btn" onclick="copyText('pub-caption-${i}')">Copy caption</button>
+            ` : ''}
             ${v.status === 'completed' ? `
-              <button class="btn btn-success btn-sm" style="margin-top:8px" onclick="publishVideo('${jobId}','${v.platform}','${v.video_url}',${JSON.stringify(sc.title||'')},${JSON.stringify(sc.description||'')},${JSON.stringify(sc.hashtags||[])})">
-                Publish to ${v.platform}
-              </button>` : '<em style="color:var(--muted);font-size:.85rem">Video not ready yet</em>'}
+              <button class="btn btn-success btn-sm" style="margin-top:12px" onclick='publishVideo(${JSON.stringify(jobId)},${JSON.stringify(v.platform)},${JSON.stringify(v.video_url)},${safeTitle},${safeDesc},${safeCaption},${safeHashtags})'>
+                Publish to ${v.platform.toUpperCase()} →
+              </button>` : `<p style="color:var(--muted);font-size:.85rem;margin-top:8px">Video not ready yet — check back soon.</p>`}
           </div>
         `;
       }).join('');
     }
     document.getElementById('pub-job-info').classList.remove('hidden');
+    showAlert('publish-alert', 'success', `Job loaded: ${escHtml(job.topic)}`);
   } catch(e) {
-    showAlert('publish-alert', 'error', '❌ ' + e.message);
+    showAlert('publish-alert', 'error', '❌ ' + escHtml(e.message));
   }
 }
 
-async function publishVideo(jobId, platform, videoUrl, title, description, hashtags) {
-  showAlert('publish-alert', 'info', `Publishing to ${platform}…`);
+async function publishVideo(jobId, platform, videoUrl, title, description, caption, hashtags) {
+  showAlert('publish-alert', 'info', `<span class="spinner"></span> Publishing to ${platform}…`);
   try {
     const resp = await fetch(API + '/publish/', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({ job_id: jobId, platform, video_url: videoUrl, title, description, hashtags })
+      body: JSON.stringify({ job_id: jobId, platform, video_url: videoUrl, title, description, caption, hashtags })
     });
     const data = await resp.json();
     if (!resp.ok) throw new Error(data.detail || JSON.stringify(data));
-    showAlert('publish-alert', 'success', `✅ Published to ${platform}! <a href="${data.post_url}" target="_blank" style="color:var(--accent)">View post →</a>`);
+    showAlert('publish-alert', 'success', `✅ Published to ${platform}! <a href="${escHtml(data.post_url)}" target="_blank" style="color:var(--accent)">View post →</a>`);
     loadJobForPublish();
   } catch(e) {
-    showAlert('publish-alert', 'error', '❌ ' + e.message);
+    showAlert('publish-alert', 'error', '❌ ' + escHtml(e.message));
   }
 }
 
 // ── Helpers ────────────────────────────────────────────────────────────────
-function showAlert(containerId, type, html) {
-  const el = document.getElementById(containerId);
-  el.innerHTML = `<div class="alert alert-${type}">${html}</div>`;
+function showAlert(id, type, html) {
+  document.getElementById(id).innerHTML = `<div class="alert alert-${type}">${html}</div>`;
 }
 
-function setStep(n) {
-  for (let i = 1; i <= 3; i++) {
-    const el = document.getElementById('step' + i);
-    if (i < n) { el.className = 'step done'; }
-    else if (i === n) { el.className = 'step active'; }
-    else { el.className = 'step'; }
-  }
+function copyText(elemId) {
+  const el = document.getElementById(elemId);
+  const text = el.value !== undefined ? el.value : el.innerText;
+  navigator.clipboard.writeText(text);
 }
+function copyText2(text) { navigator.clipboard.writeText(text); }
 
 function escHtml(s) {
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');

@@ -1,7 +1,7 @@
 import json
 from fastapi import APIRouter, HTTPException
 from app.models.schemas import PublishRequest, PublishResult, Platform
-from app.services import youtube_service, tiktok_service, meta_service, db
+from app.services import youtube_service, tiktok_service, db
 
 router = APIRouter(prefix="/publish", tags=["publish"])
 
@@ -15,18 +15,14 @@ async def publish_video(req: PublishRequest):
             )
         elif req.platform == Platform.tiktok:
             result = await tiktok_service.upload_video(
-                req.video_url, req.title, req.description, req.hashtags
-            )
-        elif req.platform == Platform.facebook:
-            result = await meta_service.upload_to_facebook(
-                req.video_url, req.title, req.description, req.hashtags
-            )
-        elif req.platform == Platform.instagram:
-            result = await meta_service.upload_to_instagram(
-                req.video_url, req.title, req.description, req.hashtags
+                video_url=req.video_url,
+                title=req.title,
+                caption=req.caption or "",
+                description=req.description,
+                hashtags=req.hashtags,
             )
         else:
-            raise ValueError(f"Unknown platform: {req.platform}")
+            raise ValueError(f"Unsupported platform: {req.platform}")
 
         publish_result = PublishResult(
             job_id=req.job_id,
@@ -43,7 +39,6 @@ async def publish_video(req: PublishRequest):
             error=str(e),
         )
 
-    # Persist result
     existing = await db.get_job(req.job_id)
     results = []
     if existing and existing.get("publish_results"):
